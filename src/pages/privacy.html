@@ -1,0 +1,109 @@
+<Layout title="basileus - privacy" description="What Basileus stores about servers and members, how long it keeps it, and how to ask for it to be removed.">
+  <article class="prose">
+    <h1>privacy</h1>
+    <p>last updated: december 10, 2026</p>
+    <p>
+      basileus is run by undefinedcode, one person, on a server they control. there is no third party analytics,
+      no advertising and nothing is sold or shared. the person running the bot can read everything described below.
+    </p>
+    <p>
+      this page covers that instance only. the code is <a href="https://github.com/undefinedcode0/basileus">open
+      source</a>, so other people can run their own copies. a self-hosted copy is run by whoever hosts it, under their
+      own terms, and undefinedcode has no access to its data.
+    </p>
+
+    <hr />
+
+    <h2>0x1 - what it stores</h2>
+    <p>
+      the bot reads messages in channels it can see, because filters, logs and cases need the content. most of
+      that is looked at and forgotten. this is what it keeps.
+    </p>
+
+    <h3>server settings</h3>
+    <p>
+      log channels, automod settings, filters and their words, exempt channels, reaction roles, the appeals server,
+      and the block and allow lists for links.
+    </p>
+
+    <h3>moderation records</h3>
+    <p>
+      warnings, ban and kick cases, and private moderator notes: the member's id and username at the time, the
+      moderator, the reason and the date. these have no expiry. a warning that a moderator removes or clears is
+      marked removed and kept for the record. a ban or kick the bot did automatically is recorded as a case from
+      the bot.
+    </p>
+
+    <h3>edits and deletes</h3>
+    <p>
+      when a message is edited or deleted, the bot records who wrote it, what it said before and after, and its
+      attachments' links. these are kept for 90 days.
+    </p>
+    <p>
+      in a server with message logging set up, the bot also holds a copy of each recent message, with its
+      attachments' links, for 7 days, so it can show what an edited or deleted message said.
+    </p>
+
+    <h3>purge transcripts</h3>
+    <p>
+      after a purge, the text of the deleted messages (author, time, content, attachments) is saved as a
+      transcript for 90 days. moderators with view channel and manage messages in that channel, or manage server,
+      can open it from the purge log.
+    </p>
+
+    <h3>scam detection</h3>
+    <p>
+      the bot downloads image attachments to check them and does not keep the images. when something is flagged it
+      keeps the user id, the channel and message ids, the attachment link, fingerprints of the image, any text read
+      from it, the score and what was done, for 90 days. known scam images are stored as fingerprints only.
+    </p>
+
+    <h3>vote mutes</h3>
+    <p>
+      a vote mute records the message that was voted on, who voted and how it ended, for 90 days. individual votes
+      are removed after a day.
+    </p>
+
+    <h3>appeals</h3>
+    <p>
+      an appeal keeps the user id, the action it is about, the reason the person wrote, and the decision. an
+      appeal offer that nobody submits is deleted after 90 days.
+    </p>
+
+    <h3>backups</h3>
+    <p>
+      the whole database is copied once a day and the newest 7 copies are kept, and one copy from before the most
+      recent database upgrade is kept until the next upgrade. data that has already expired can sit in those copies
+      for a little longer.
+    </p>
+
+    <hr />
+
+    <h2>0x2 - what leaves the server</h2>
+    <p>
+      the bot talks to discord, and that is all it needs. image text is read on the same machine. when a message
+      contains a link shortener, the bot asks the shortener where it points, to check the destination against the
+      blocklist. it does not open the destination page.
+    </p>
+
+    <hr />
+
+    <h2>0x3 - when the bot is removed</h2>
+    <p>
+      settings, cases, warnings and notes stay after the bot leaves a server, so they are there if it is added
+      again. expiring data keeps expiring on the schedule above. to have a server's data deleted, ask using the
+      contact below.
+    </p>
+
+    <hr />
+
+    <h2>0x4 - asking for removal</h2>
+    <p>
+      if you are a member and want records about you removed, or a server owner who wants a server's data
+      deleted, email <a href="mailto:anoncyn@proton.me">anoncyn@proton.me</a> or message <code>undefinedcode</code>
+      on discord. include the server id and, for a member, your user id. requests are handled by hand. moderation
+      records belong to the server that made them, so a request about those may be passed to that server's staff.
+    </p>
+  </article>
+  <br />
+</Layout>

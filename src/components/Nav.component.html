@@ -1,0 +1,16 @@
+<nav>
+  <ul class="nav-links">
+    <li><a href="/">home</a></li>
+    <li><a href="/commands">commands</a></li>
+    <li><a href="/privacy">privacy</a></li>
+    <li><a href="/appeals">appeals</a></li>
+  </ul>
+</nav>
+
+<script>
+  const norm = p => p.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
+  const here = norm(location.pathname);
+  document.querySelectorAll('.nav-links a').forEach(link => {
+    if (norm(new URL(link.href).pathname) === here) link.classList.add('active');
+  });
+</script>

@@ -1,0 +1,57 @@
+<Layout title="basileus - appeals" description="What to do if Basileus banned or kicked you: how appeals work and who decides them.">
+  <article class="prose">
+    <h1>appeals</h1>
+    <p>
+      if you were banned or kicked from a server that uses basileus, the decision belongs to that server's
+      moderators. the bot does not decide appeals, and the person who runs the bot does not reverse bans in servers they
+      do not moderate.
+    </p>
+
+    <hr />
+
+    <h2>0x1 - how an appeal works</h2>
+    <ul>
+      <li>
+        when a server has an appeals server set up, the dm you got about the ban or kick carries an appeal id and an
+        invite to that appeals server. tempbans do not offer an appeal unless the moderator chose to.
+      </li>
+      <li>
+        in the appeals server, run <code>/appeal submit</code> and write why the decision should be reversed, 10 to
+        1000 characters. if you have more than one open appeal, add the id from the dm.
+      </li>
+      <li>
+        your appeal goes to the moderators of the server you were removed from, who approve or reject it. you can
+        check the outcome with <code>/appeal status</code>, which also shows a rejoin invite if you were approved.
+      </li>
+      <li>an appeal has to be submitted within a set window after the ban or kick, so do it soon.</li>
+    </ul>
+
+    <hr />
+
+    <h2>0x2 - no dm, or no appeals server</h2>
+    <p>
+      if you did not get a dm (they may be turned off) or the server has no appeals server, contact that server's
+      staff directly. they have your case and the reason on record.
+    </p>
+
+    <hr />
+
+    <h2>0x3 - if your account was flagged as compromised</h2>
+    <p>
+      the scam detector can ban accounts that post known scam images or scam wording, because that is almost always
+      what a hijacked account does. if that is you, your account was probably taken over. change your password,
+      turn on two factor authentication, and remove any authorized apps you do not recognize in discord's settings
+      before you appeal, otherwise it can happen again.
+    </p>
+    <p>
+      a mistake is possible, and that is what appeals are for. say in your appeal that it was flagged by the scam
+      detector.
+    </p>
+
+    <hr />
+
+    <h2>0x4 - what is stored</h2>
+    <p>an appeal keeps your user id, what it is about, what you wrote and the decision. details are on the <a href="/privacy">privacy</a> page.</p>
+  </article>
+  <br />
+</Layout>

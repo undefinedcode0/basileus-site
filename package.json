@@ -1,0 +1,14 @@
+{
+  "name": "basileus-site",
+  "private": true,
+  "description": "website for the basileus discord bot",
+  "repository": "github:undefinedcode0/basileus-site",
+  "scripts": {
+    "build": "simple build .",
+    "dev": "simple dev .",
+    "deploy": "simple build . && wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

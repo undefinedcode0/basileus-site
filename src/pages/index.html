@@ -1,0 +1,104 @@
+<Layout title="basileus - discord moderation bot" description="Basileus is a Discord moderation bot with warnings, ban and kick cases, appeals, automod and scam detection.">
+  <article class="prose">
+    <h1>basileus</h1>
+    <p>a moderation bot for discord servers.</p>
+    <p>
+      it covers the day to day (warn, timeout, kick, ban, purge, slowmode, lockdown), keeps a numbered case history,
+      and runs automod that acts on its own. everything it does is logged to channels you choose.
+    </p>
+    <p><Invite /></p>
+
+    <hr />
+
+    <h2>0x1 - what it does</h2>
+
+    <h3>moderation</h3>
+    <ul>
+      <li>warnings, timeouts, kicks, bans and tempbans, with a reason and a dm to the person</li>
+      <li>purge in bulk, with a transcript of what was deleted that moderators can open from the log</li>
+      <li>slowmode and channel or server lockdown that puts permissions back the way they were</li>
+      <li>an optional cap on bans and kicks per moderator, so one account cannot clear a server</li>
+    </ul>
+
+    <h3>cases and history</h3>
+    <ul>
+      <li>numbered ban and kick cases per server, including ones made outside the bot</li>
+      <li>private moderator notes on a user</li>
+      <li>what a message said before it was edited or deleted</li>
+      <li>import from the audit log or from a dyno moderator log</li>
+    </ul>
+
+    <h3>automod</h3>
+    <ul>
+      <li>scam detection from image fingerprints, text read out of images, and message wording</li>
+      <li>link filter with a blocklist, an allow list, and limits for brand new accounts and members</li>
+      <li>word filter, invite filter, ad filter, mention limit and cross channel spam guard</li>
+      <li>join gate for bursts of new accounts, with an optional automatic lockdown</li>
+      <li>member vote mutes with a moderator review step, and reaction roles</li>
+    </ul>
+
+    <p>
+      scam detection is on by default in a new server and bans. every other automod feature is off until you
+      turn it on. you can switch scam detection to alert only, or off, with <code>/antiscam</code>. people the
+      bot acts on get a dm that says why and, if the server set up appeals, how to appeal.
+    </p>
+
+    <p>the full list is on the <a href="/commands">commands</a> page.</p>
+
+    <hr />
+
+    <h2>0x2 - set it up</h2>
+    <p>
+      add the bot with the button above. it asks for the permissions below, and its role has to sit above the
+      roles of the people it should be able to act on.
+    </p>
+    <ul>
+      <li>view channels, send messages, embed links, read message history: to post logs and replies</li>
+      <li>manage messages: to delete messages for purge and the filters</li>
+      <li>kick members, ban members, moderate members: for kicks, bans and timeouts</li>
+      <li>manage channels, manage roles: for slowmode, lockdown and reaction roles</li>
+      <li>view audit log: to record bans and kicks made outside the bot</li>
+      <li>add reactions: for reaction roles</li>
+    </ul>
+    <p>then, as someone with manage server:</p>
+    <ul>
+      <li><code>/config setlogchannel</code> to pick where logs go, or <code>/config setlog</code> to split them by kind</li>
+      <li><code>/antiscam status</code> to see what scam detection will do</li>
+      <li><code>/help</code> for every command</li>
+    </ul>
+
+    <hr />
+
+    <h2>0x3 - if the bot acted on you</h2>
+    <p>
+      read the <a href="/appeals">appeals</a> page. the people who can reverse a ban or kick are the
+      moderators of that server, not the bot.
+    </p>
+
+    <hr />
+
+    <h2>0x4 - contact</h2>
+    <p>
+      email <a href="mailto:anoncyn@proton.me">anoncyn@proton.me</a> or message
+      <code>undefinedcode</code> on discord. questions about data are covered on the <a href="/privacy">privacy</a> page.
+    </p>
+
+    <hr />
+
+    <h2>0x5 - source and self-hosting</h2>
+    <p>
+      basileus is open source under the gnu agpl 3.0. the code is on
+      <a href="https://github.com/undefinedcode0/basileus">github</a>, and the readme covers running your own copy.
+      if you host a modified version, the license requires you to offer its source to the people who use it.
+    </p>
+    <p>
+      a self-hosted copy is run by whoever hosts it. this site, its privacy page and the contact above only cover
+      the instance added with the button at the top.
+    </p>
+    <p>
+      report security issues privately as described in
+      <a href="https://github.com/undefinedcode0/basileus/blob/master/SECURITY.md">SECURITY.md</a>, not in public issues.
+    </p>
+  </article>
+  <br />
+</Layout>
