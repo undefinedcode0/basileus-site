@@ -2,11 +2,6 @@
 
 static site for [basileus](https://github.com/undefinedcode0/basileus), built with [simple](https://github.com/Tnixc/simple). hosted on cloudflare pages at https://basileus.pages.dev.
 
-## invite link
-
-the permissions number in `src/components/Invite.component.html` is the set listed on the home page, change both
-together. the bot repo's `test/site.test.ts` checks that they match.
-
 ## build
 
 ```
