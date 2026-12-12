@@ -219,6 +219,27 @@ article code {
   color: var(--text-secondary);
 }
 
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px dashed var(--border);
+}
+
+.status-up,
+.status-pending,
+.status-maintenance {
+  color: var(--text-secondary);
+}
+
+.status-down {
+  color: var(--text-primary);
+  font-weight: bold;
+  text-decoration: underline;
+}
+
 footer {
   display: flex;
   flex-wrap: wrap;

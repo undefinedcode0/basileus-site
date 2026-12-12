@@ -1,0 +1,51 @@
+<Layout title="basileus - status" description="Live status of the Basileus bot and this website.">
+  <article class="prose">
+    <h1>status</h1>
+    <p id="summary" class="muted">loading...</p>
+    <div id="monitors"></div>
+    <noscript><p>this page needs javascript to show live status.</p></noscript>
+    <p class="cmd-meta">
+      updated every couple of minutes. if the monitoring itself stops reporting, this page says so instead of showing
+      the last known state.
+    </p>
+  </article>
+  <br />
+  <script>
+    (function () {
+      var summary = document.getElementById('summary')
+      var box = document.getElementById('monitors')
+      function row(m) {
+        var d = document.createElement('div')
+        d.className = 'status-row'
+        var n = document.createElement('span')
+        n.textContent = m.name
+        var s = document.createElement('span')
+        s.className = 'status-' + m.status
+        var parts = [m.status]
+        if (m.uptime24 != null) parts.push(m.uptime24 + '% over 24h')
+        if (m.ping != null) parts.push(m.ping + ' ms')
+        s.textContent = parts.join(' / ')
+        d.appendChild(n)
+        d.appendChild(s)
+        return d
+      }
+      function load() {
+        fetch('/api/status')
+          .then(function (r) { return r.json() })
+          .then(function (data) {
+            box.textContent = ''
+            if (data.stale || !data.monitors.length) {
+              summary.textContent = 'monitoring offline. no recent report, so the current status is unknown.'
+              return
+            }
+            var allUp = data.monitors.every(function (m) { return m.status === 'up' })
+            summary.textContent = (allUp ? 'everything is up' : 'something is not up') + ' - checked ' + new Date(data.updated).toLocaleString()
+            data.monitors.forEach(function (m) { box.appendChild(row(m)) })
+          })
+          .catch(function () { summary.textContent = 'could not load the status.' })
+      }
+      load()
+      setInterval(load, 60000)
+    })()
+  </script>
+</Layout>

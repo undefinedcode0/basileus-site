@@ -22,6 +22,29 @@ commit the result. the bot repo's `test/site.test.ts` fails when the committed p
 internal links are extensionless (`/commands`, not `/commands.html`). pages redirects `.html` urls to the bare path,
 so linking the bare path avoids a redirect. pages serves `404.html` for unknown paths on its own.
 
+## status page
+
+uptime kuma stays private. a cron job on the server reads its status page api and pushes a summary to this site.
+
+- `functions/api/status.js`: `GET` returns the latest summary, with `stale: true` when nothing has been pushed for
+  6 minutes. `PUT` stores a summary and needs `Authorization: Bearer <STATUS_TOKEN>`. the timestamp is set by the
+  function, not the client.
+- `scripts/push-status.mjs`: the sync script. it exits without pushing if kuma is unreachable, so the page goes stale
+  instead of showing a cached green.
+- the free kv tier allows 1000 writes a day. one push every 2 minutes is 720, so don't push more often than that.
+
+setup, once:
+
+```
+npx wrangler kv namespace create STATUS   # put the id in wrangler.jsonc
+openssl rand -hex 32                      # the token
+npx wrangler pages secret put STATUS_TOKEN --project-name basileus
+```
+
+on the server, put `STATUS_URL=https://basileus.pages.dev/api/status` and the same token in a root-only env file and
+run the script every 2 minutes from cron. `KUMA_URL` and `KUMA_SLUG` default to `http://127.0.0.1:3001` and
+`basileus`. only monitors on that kuma status page are published.
+
 ## font
 
 `src/public/fonts/geistmono.woff2` is geist mono, licensed under the sil open font license 1.1.

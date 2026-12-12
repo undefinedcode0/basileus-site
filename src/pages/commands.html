@@ -315,6 +315,7 @@
 <div class="cmd-sub" id="wordfilter-add">
 <h4><code>/wordfilter add</code></h4>
 <p class="cmd-desc">Add a raw regex pattern. Validated (syntax, length, flags, ReDoS stress test) before it's saved.</p>
+<p class="cmd-needs">needs: Manage Server, and the bot owner</p>
 <ul class="cmd-opts"><li><code>pattern</code> <span class="cmd-meta">required</span> - Regex pattern (no slashes, e.g. \bbadword\b)</li><li><code>label</code> <span class="cmd-meta">required</span> - Short label so you can recognize it in /wordfilter list</li><li><code>flags</code> <span class="cmd-meta">optional</span> - Regex flags (default: i). Allowed: i, m, s, u. g and y are rejected.</li></ul>
 </div>
 <div class="cmd-sub" id="wordfilter-addwords">
