@@ -1,5 +1,11 @@
 {
-  "name": "basileus",
-  "compatibility_date": "2026-08-28",
-  "pages_build_output_dir": "dist"
+	"name": "basileus",
+	"compatibility_date": "2026-08-28",
+	"pages_build_output_dir": "dist",
+	"kv_namespaces": [
+		{
+			"binding": "STATUS",
+			"id": "f742b92ca13b4005babfe71d4a5f89e3"
+		}
+	]
 }
