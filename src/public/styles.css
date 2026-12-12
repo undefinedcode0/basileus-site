@@ -219,13 +219,55 @@ article code {
   color: var(--text-secondary);
 }
 
+.status-block {
+  padding: 0.5rem 0 0.75rem;
+  border-top: 1px dashed var(--border);
+}
+
 .status-row {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
-  padding: 0.5rem 0;
-  border-top: 1px dashed var(--border);
+  padding-bottom: 0.5rem;
+}
+
+.status-graph {
+  display: block;
+  width: 100%;
+  height: 3rem;
+}
+
+.status-graph .g-up {
+  fill: #666;
+}
+
+.status-graph .g-maintenance,
+.status-graph .g-pending {
+  fill: #aaa;
+}
+
+.status-graph .g-down {
+  fill: #fff;
+}
+
+.status-graph .g-base {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.status-graph .g-ping {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+
+.status-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--text-muted);
+  font-size: 0.85em;
 }
 
 .status-up,

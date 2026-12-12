@@ -1,3 +1,5 @@
+import { addSample } from '../_history.js'
+
 const KEY = 'summary'
 const STALE_MS = 6 * 60_000
 const MAX_BODY = 8192
@@ -30,6 +32,17 @@ function sanitize(input) {
   return monitors
 }
 
+async function previousHistory(env) {
+  const old = new Map()
+  try {
+    const raw = await env.STATUS.get(KEY)
+    for (const m of (raw ? JSON.parse(raw) : null)?.monitors ?? []) {
+      if (m && typeof m.name === 'string') old.set(m.name, m.history)
+    }
+  } catch {}
+  return old
+}
+
 export async function onRequestGet({ env }) {
   const raw = await env.STATUS.get(KEY)
   const headers = { 'cache-control': 'public, max-age=30' }
@@ -53,6 +66,9 @@ export async function onRequestPut({ request, env }) {
     monitors = null
   }
   if (!monitors) return json({ error: 'bad body' }, { status: 400 })
-  await env.STATUS.put(KEY, JSON.stringify({ updated: Date.now(), monitors }))
+  const now = Date.now()
+  const old = await previousHistory(env)
+  const withHistory = monitors.map((m) => ({ ...m, history: addSample(old.get(m.name), m, now) }))
+  await env.STATUS.put(KEY, JSON.stringify({ updated: now, monitors: withHistory }))
   return new Response(null, { status: 204 })
 }

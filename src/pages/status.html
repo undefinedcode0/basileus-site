@@ -8,12 +8,28 @@
       updated every couple of minutes. if the monitoring itself stops reporting, this page says so instead of showing
       the last known state.
     </p>
+    <p class="cmd-meta">
+      each bar is five minutes over the last 24 hours. a tall white bar means it was down, a short grey bar means it
+      was up, and a gap means nothing was reported. the line underneath is the average response time.
+    </p>
   </article>
   <br />
   <script>
     (function () {
       var summary = document.getElementById('summary')
       var box = document.getElementById('monitors')
+      var SLOTS = 288
+      var BUCKET = 300000
+      var NS = 'http://www.w3.org/2000/svg'
+      var KINDS = ['up', 'maintenance', 'pending', 'down']
+      var HEIGHTS = [14, 8, 14, 24]
+
+      function svgEl(tag, attrs) {
+        var e = document.createElementNS(NS, tag)
+        for (var k in attrs) e.setAttribute(k, attrs[k])
+        return e
+      }
+
       function row(m) {
         var d = document.createElement('div')
         d.className = 'status-row'
@@ -29,6 +45,92 @@
         d.appendChild(s)
         return d
       }
+
+      function validEntries(history) {
+        if (!Array.isArray(history)) return []
+        return history.filter(function (e) {
+          return Array.isArray(e) && e.length === 4 && typeof e[0] === 'number' && e[1] >= 0 && e[1] <= 3
+        })
+      }
+
+      function graph(m, newest) {
+        var oldest = newest - SLOTS + 1
+        var entries = validEntries(m.history)
+        var maxPing = 1
+        var minPing = Infinity
+        var downCount = 0
+        entries.forEach(function (e) {
+          if (typeof e[2] === 'number') {
+            if (e[2] > maxPing) maxPing = e[2]
+            if (e[2] < minPing) minPing = e[2]
+          }
+          if (e[1] === 3) downCount++
+        })
+
+        var svg = svgEl('svg', { viewBox: '0 0 288 42', preserveAspectRatio: 'none', role: 'img', 'class': 'status-graph' })
+        svg.setAttribute(
+          'aria-label',
+          m.name + ' over the last 24 hours: ' + entries.length + ' of ' + SLOTS + ' intervals reported, ' + downCount + ' of them down'
+        )
+        svg.appendChild(svgEl('line', { x1: 0, x2: SLOTS, y1: 24.5, y2: 24.5, 'class': 'g-base', 'vector-effect': 'non-scaling-stroke' }))
+
+        var points = []
+        var lastSlot = -2
+        function flush() {
+          if (points.length === 1) points.push([points[0][0] + 0.8, points[0][1]])
+          if (points.length > 1) {
+            svg.appendChild(
+              svgEl('polyline', {
+                points: points.map(function (p) { return p[0] + ',' + p[1] }).join(' '),
+                'class': 'g-ping',
+                'vector-effect': 'non-scaling-stroke',
+              })
+            )
+          }
+          points = []
+        }
+
+        entries.forEach(function (e) {
+          var slot = e[0] - oldest
+          if (slot < 0 || slot >= SLOTS) return
+          var h = HEIGHTS[e[1]]
+          svg.appendChild(svgEl('rect', { x: slot, y: 24 - h, width: 0.8, height: h, 'class': 'g-' + KINDS[e[1]] }))
+          if (typeof e[2] === 'number' && slot === lastSlot + 1) {
+            points.push([slot + 0.4, 41 - 12 * (e[2] / maxPing)])
+          } else {
+            flush()
+            if (typeof e[2] === 'number') points.push([slot + 0.4, 41 - 12 * (e[2] / maxPing)])
+          }
+          lastSlot = typeof e[2] === 'number' ? slot : -2
+        })
+        flush()
+
+        var caption = document.createElement('div')
+        caption.className = 'status-caption'
+        var a = document.createElement('span')
+        a.textContent = '24h ago'
+        var b = document.createElement('span')
+        b.textContent = isFinite(minPing) ? 'avg ping ' + minPing + '-' + maxPing + ' ms' : ''
+        var c = document.createElement('span')
+        c.textContent = 'now'
+        caption.appendChild(a)
+        caption.appendChild(b)
+        caption.appendChild(c)
+
+        var wrap = document.createElement('div')
+        wrap.appendChild(svg)
+        wrap.appendChild(caption)
+        return wrap
+      }
+
+      function block(m, newest) {
+        var d = document.createElement('div')
+        d.className = 'status-block'
+        d.appendChild(row(m))
+        d.appendChild(graph(m, newest))
+        return d
+      }
+
       function load() {
         fetch('/api/status')
           .then(function (r) { return r.json() })
@@ -40,7 +142,8 @@
             }
             var allUp = data.monitors.every(function (m) { return m.status === 'up' })
             summary.textContent = (allUp ? 'everything is up' : 'something is not up') + ' - checked ' + new Date(data.updated).toLocaleString()
-            data.monitors.forEach(function (m) { box.appendChild(row(m)) })
+            var newest = Math.floor(data.updated / BUCKET)
+            data.monitors.forEach(function (m) { box.appendChild(block(m, newest)) })
           })
           .catch(function () { summary.textContent = 'could not load the status.' })
       }
