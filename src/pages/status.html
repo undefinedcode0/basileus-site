@@ -110,7 +110,7 @@
         var a = document.createElement('span')
         a.textContent = '24h ago'
         var b = document.createElement('span')
-        b.textContent = isFinite(minPing) ? 'avg ping ' + minPing + '-' + maxPing + ' ms' : ''
+        b.textContent = isFinite(minPing) ? 'avg ping ' + (minPing === maxPing ? minPing : minPing + '-' + maxPing) + ' ms' : ''
         var c = document.createElement('span')
         c.textContent = 'now'
         caption.appendChild(a)
