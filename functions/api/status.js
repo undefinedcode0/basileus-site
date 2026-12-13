@@ -27,7 +27,8 @@ function sanitize(input) {
   const monitors = []
   for (const m of input.monitors) {
     if (!m || typeof m.name !== 'string' || !m.name || m.name.length > 60 || !STATUSES.has(m.status)) return null
-    monitors.push({ name: m.name, status: m.status, uptime24: num(m.uptime24, 0, 100), ping: num(m.ping, 0, 600_000) })
+    const worst = STATUSES.has(m.worst) ? m.worst : m.status
+    monitors.push({ name: m.name, status: m.status, worst, uptime24: num(m.uptime24, 0, 100), ping: num(m.ping, 0, 600_000) })
   }
   return monitors
 }
@@ -68,7 +69,8 @@ export async function onRequestPut({ request, env }) {
   if (!monitors) return json({ error: 'bad body' }, { status: 400 })
   const now = Date.now()
   const old = await previousHistory(env)
-  const withHistory = monitors.map((m) => ({ ...m, history: addSample(old.get(m.name), m, now) }))
+  // the graph records the worst status since the last push, the label shows the current one
+  const withHistory = monitors.map(({ worst, ...m }) => ({ ...m, history: addSample(old.get(m.name), { ...m, status: worst }, now) }))
   await env.STATUS.put(KEY, JSON.stringify({ updated: now, monitors: withHistory }))
   return new Response(null, { status: 204 })
 }

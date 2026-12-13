@@ -4,6 +4,12 @@
 
 const { STATUS_URL, STATUS_TOKEN, KUMA_URL = 'http://127.0.0.1:3001', KUMA_SLUG = 'basileus' } = process.env
 const STATUS = { 0: 'down', 1: 'up', 2: 'pending', 3: 'maintenance' }
+const RANK = ['up', 'maintenance', 'pending', 'down']
+// longer than the 2 minute timer, kuma can serve these up to a minute old
+const WINDOW_MS = 200_000
+
+// kuma sends utc without a zone
+const beatTime = (beat) => Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(beat.time) ? beat.time : `${beat.time.replace(' ', 'T')}Z`)
 
 if (!STATUS_URL || !STATUS_TOKEN) {
   console.error('STATUS_URL and STATUS_TOKEN are required')
@@ -25,11 +31,18 @@ try {
   const monitors = page.publicGroupList
     .flatMap((group) => group.monitorList)
     .map((m) => {
-      const last = (beats.heartbeatList[m.id] ?? []).at(-1)
+      const list = beats.heartbeatList[m.id] ?? []
+      const last = list.at(-1)
       const uptime = beats.uptimeList[`${m.id}_24`]
+      const status = STATUS[last?.status] ?? 'pending'
+      const worst = list
+        .filter((beat) => beatTime(beat) >= Date.now() - WINDOW_MS)
+        .map((beat) => STATUS[beat.status])
+        .reduce((a, b) => (RANK.indexOf(b) > RANK.indexOf(a) ? b : a), status)
       return {
         name: m.name,
-        status: STATUS[last?.status] ?? 'pending',
+        status,
+        worst,
         uptime24: typeof uptime === 'number' ? Math.round(uptime * 10_000) / 100 : null,
         ping: typeof last?.ping === 'number' ? last.ping : null,
       }
