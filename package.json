@@ -1,6 +1,7 @@
 {
   "name": "basileus-site",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "website for the basileus discord bot",
   "repository": "github:undefinedcode0/basileus-site",
   "scripts": {
