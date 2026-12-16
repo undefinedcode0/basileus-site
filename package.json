@@ -4,6 +4,7 @@
   "license": "AGPL-3.0-only",
   "description": "website for the basileus discord bot",
   "repository": "github:undefinedcode0/basileus-site",
+  "type": "module",
   "scripts": {
     "build": "simple build .",
     "dev": "simple dev .",
