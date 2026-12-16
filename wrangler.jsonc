@@ -2,6 +2,8 @@
 	"name": "basileus",
 	"compatibility_date": "2026-08-28",
 	"pages_build_output_dir": "dist",
+	"vars": { "DISCORD_CLIENT_ID": "1552516013394759743" },
+	"services": [{ "binding": "DASHBOARD", "service": "basileus-dashboard" }],
 	"kv_namespaces": [
 		{
 			"binding": "STATUS",

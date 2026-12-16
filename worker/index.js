@@ -28,6 +28,7 @@ export default {
 
     const userId = request.headers.get('x-user-id') ?? ''
     if (!SNOWFLAKE.test(userId)) return fail(400, 'bad user id')
+    if (env.LIMITER && !(await env.LIMITER.limit({ key: userId })).success) return fail(429, 'slow down')
 
     const headers = { authorization: `Bearer ${env.DASHBOARD_SECRET}`, 'x-user-id': userId }
     let body

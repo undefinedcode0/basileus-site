@@ -1,7 +1,7 @@
 <Layout title="basileus - privacy" description="What Basileus stores about servers and members, how long it keeps it, and how to ask for it to be removed.">
   <article class="prose">
     <h1>privacy</h1>
-    <p>last updated: december 11, 2026</p>
+    <p>last updated: december 16, 2026</p>
     <p>
       basileus is ran by me on a home server i control. there is no third party analytics,
       no advertising and nothing is sold or shared. i can read everything described below.
@@ -93,7 +93,22 @@
 
     <hr />
 
-    <h2>0x3 - when the bot is removed</h2>
+    <h2>0x3 - the dashboard</h2>
+    <p>
+      logging in to the <a href="/dashboard">dashboard</a> is optional. discord tells the site your user id,
+      username and server list. the site keeps your id, username and the ids of servers you can manage in a signed
+      cookie in your browser for one hour, and does not store them anywhere else. a second cookie lasts up to 10
+      minutes while you log in. neither is used for tracking.
+    </p>
+    <p>
+      dashboard requests pass through cloudflare, which hosts the site, to reach the bot. that includes your user
+      id, server names and ids, and the settings you view or change. each change is posted to that server's mod log
+      with your name.
+    </p>
+
+    <hr />
+
+    <h2>0x4 - when the bot is removed</h2>
     <p>
       settings, cases, warnings and notes stay after the bot leaves a server, so they are there if it is added
       again. expiring data keeps expiring on the schedule above. to have a server's data deleted, ask using the
@@ -102,7 +117,7 @@
 
     <hr />
 
-    <h2>0x4 - asking for removal</h2>
+    <h2>0x5 - asking for removal</h2>
     <p>
       if you are a member and want records about you removed, or a server owner who wants a server's data
       deleted, email me at <a href="mailto:anoncyn@proton.me">anoncyn@proton.me</a> or message me at <code>undefinedcode</code>

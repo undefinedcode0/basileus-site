@@ -1,0 +1,31 @@
+<Layout title="basileus - dashboard" description="Change Basileus automod settings for servers you manage.">
+  <article class="prose">
+    <h1>dashboard</h1>
+    <p id="dash-status" class="muted">loading...</p>
+    <p id="login" hidden><a class="cta" href="/auth/login">log in with discord</a></p>
+    <noscript><p>this page needs javascript.</p></noscript>
+
+    <div id="panel" hidden>
+      <p><label>server <select id="guild"></select></label></p>
+      <fieldset id="settings" class="dash" disabled>
+        <label><input type="checkbox" name="antiscam" /> antiscam</label>
+        <label>antiscam action
+          <select name="antiscamAction">
+            <option value="ban">ban</option>
+            <option value="kick">kick</option>
+            <option value="alert_only">alert only</option>
+          </select>
+        </label>
+        <label><input type="checkbox" name="wordFilter" /> word filter</label>
+        <label><input type="checkbox" name="inviteFilter" /> invite filter</label>
+        <label><input type="checkbox" name="adFilter" /> ad filter</label>
+        <label><input type="checkbox" name="spamGuard" /> spam guard</label>
+        <label><input type="checkbox" name="linkFilter" /> link filter</label>
+      </fieldset>
+      <p class="cmd-meta">changes save as you make them and are posted to the server's mod log.</p>
+      <p><button type="button" id="logout">log out</button></p>
+    </div>
+  </article>
+  <br />
+  <script src="/dashboard.js"></script>
+</Layout>
