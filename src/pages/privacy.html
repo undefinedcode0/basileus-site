@@ -76,6 +76,11 @@
       recent database upgrade is kept until the next upgrade. data that has already expired can sit in those copies
       for a little longer.
     </p>
+    <p>
+      once a week an encrypted copy of the database is uploaded to cloudflare r2, and the newest 4 are kept. the
+      key that opens them is not stored on the server or at cloudflare. expired data can stay in those copies for
+      about a month.
+    </p>
 
     <hr />
 
