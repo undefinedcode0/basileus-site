@@ -24,6 +24,28 @@
       </fieldset>
       <h2>log channels</h2>
       <fieldset id="logs" class="dash" disabled></fieldset>
+      <div id="wordbox">
+        <h2>word filter list</h2>
+        <fieldset id="words" class="dash" disabled>
+          <div id="wordlist"></div>
+          <label>words, separated by commas <input id="wordinput" maxlength="500" /></label>
+          <label>label for new words <input id="wordlabel" maxlength="50" /></label>
+          <p><button type="button" id="wordadd">add</button> <button type="button" id="wordremove">remove</button></p>
+        </fieldset>
+      </div>
+      <div id="casebox">
+        <h2>cases</h2>
+        <p class="dash">
+          <label>member id <input id="casemember" inputmode="numeric" /></label>
+          <label>moderator id <input id="casemod" inputmode="numeric" /></label>
+          <label>type <select id="caseaction"><option value="">all</option><option>ban</option><option>kick</option></select></label>
+          <label>from <input type="date" id="casefrom" /></label>
+          <label>to <input type="date" id="caseto" /></label>
+          <button type="button" id="casesearch">filter</button>
+        </p>
+        <div id="caselist"></div>
+        <p><button type="button" id="caseprev">newer</button> <span id="casepage"></span> <button type="button" id="casenext">older</button></p>
+      </div>
       <p class="cmd-meta">changes save as you make them and are posted to the server's mod log.</p>
       <p><button type="button" id="logout">log out</button></p>
     </div>

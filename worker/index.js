@@ -1,6 +1,6 @@
 const BOT = 'http://localhost:8788'
 const SNOWFLAKE = /^\d{17,20}$/
-const SETTINGS = /^\/guilds\/\d{17,20}\/(settings|logs)$/
+const SETTINGS = /^\/guilds\/\d{17,20}\/(settings|logs|words|cases)$/
 const MAX_BODY = 2048
 const MAX_GUILD_IDS = 200
 const TIMEOUT_MS = 8000
@@ -15,7 +15,9 @@ function botPath(method, url) {
     const ids = (url.searchParams.get('ids') ?? '').split(',').filter((id) => SNOWFLAKE.test(id))
     return `/guilds?ids=${ids.slice(0, MAX_GUILD_IDS).join(',')}`
   }
-  if (SETTINGS.test(url.pathname) && (method === 'GET' || method === 'PATCH')) return url.pathname
+  if (SETTINGS.test(url.pathname) && (method === 'GET' || method === 'PATCH')) {
+    return url.pathname.endsWith('/cases') ? url.pathname + url.search : url.pathname
+  }
   return null
 }
 

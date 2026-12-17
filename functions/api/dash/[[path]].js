@@ -11,9 +11,10 @@ export async function onRequest({ request, env }) {
   const session = await readSession(request, env)
   if (!session) return fail(401, 'log in again')
 
-  const path = new URL(request.url).pathname.slice(PREFIX.length)
+  const { pathname, search } = new URL(request.url)
+  const path = pathname.slice(PREFIX.length)
   const listing = path === '/guilds' && request.method === 'GET'
-  const target = new URL(listing ? `/guilds?ids=${session.guilds.join(',')}` : path, 'https://dashboard.internal')
+  const target = new URL(listing ? `/guilds?ids=${session.guilds.join(',')}` : path + search, 'https://dashboard.internal')
 
   const headers = { 'x-user-id': session.uid }
   if (request.method === 'PATCH') headers['content-type'] = request.headers.get('content-type') ?? ''

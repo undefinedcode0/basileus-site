@@ -38,6 +38,8 @@
     settings.disabled = true
     status.textContent = 'loading...'
     loadLogs()
+    loadWords()
+    loadCases(0)
     api(path())
       .then(function (values) {
         if (id !== picker.value) return
@@ -96,6 +98,96 @@
       .then(function () { picker.disabled = false })
   })
 
+  var words = document.getElementById('words')
+  var wordList = document.getElementById('wordlist')
+  var wordInput = document.getElementById('wordinput')
+  var wordLabel = document.getElementById('wordlabel')
+  var wordsPath = function (id) { return '/guilds/' + id + '/words' }
+
+  function showWords(data) {
+    wordList.textContent = ''
+    data.filters.forEach(function (f) {
+      var row = document.createElement('p')
+      var button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = 'delete'
+      button.onclick = function () { saveWords({ removeId: f.id }) }
+      row.append('#' + f.id + ' ' + f.label + ': ' + f.text + ' ', button)
+      wordList.append(row)
+    })
+    if (!data.filters.length) wordList.textContent = 'no words yet.'
+    words.disabled = false
+  }
+
+  function loadWords() {
+    var id = picker.value
+    words.disabled = true
+    wordList.textContent = ''
+    return api(wordsPath(id))
+      .then(function (data) { if (id === picker.value) showWords(data) })
+      .catch(function (err) { if (!panel.hidden) status.textContent = err.message })
+  }
+
+  function saveWords(change) {
+    words.disabled = true
+    picker.disabled = true
+    status.textContent = 'saving...'
+    api(wordsPath(picker.value), change)
+      .then(function (data) {
+        showWords(data)
+        wordInput.value = ''
+        status.textContent = data.summary + '.'
+      })
+      .catch(function (err) {
+        if (panel.hidden) return
+        status.textContent = 'not saved. ' + err.message
+        words.disabled = false
+      })
+      .then(function () { picker.disabled = false })
+  }
+
+  document.getElementById('wordadd').onclick = function () {
+    saveWords({ add: wordInput.value, label: wordLabel.value })
+  }
+  document.getElementById('wordremove').onclick = function () { saveWords({ remove: wordInput.value }) }
+
+  var caseList = document.getElementById('caselist')
+  var casePage = 0
+  var byId = function (id) { return document.getElementById(id) }
+
+  function loadCases(page) {
+    var id = picker.value
+    var query = new URLSearchParams({
+      page: page,
+      member: byId('casemember').value.trim(),
+      moderator: byId('casemod').value.trim(),
+      action: byId('caseaction').value,
+      from: byId('casefrom').value,
+      to: byId('caseto').value,
+    })
+    caseList.textContent = 'loading...'
+    api('/guilds/' + id + '/cases?' + query)
+      .then(function (data) {
+        if (id !== picker.value) return
+        casePage = page
+        caseList.textContent = data.cases.length ? '' : 'no cases found.'
+        data.cases.forEach(function (c) {
+          var row = document.createElement('p')
+          var when = c.at > 0 ? new Date(c.at).toLocaleString() : 'unknown date'
+          row.textContent = '#' + c.number + ' ' + c.action + ', ' + when + ': ' + c.target + ' (' + c.targetId + ') by ' + c.moderator + '. ' + c.reason
+          caseList.append(row)
+        })
+        byId('casepage').textContent = 'page ' + (page + 1) + ' of ' + data.pages
+        byId('caseprev').disabled = page === 0
+        byId('casenext').disabled = page + 1 >= data.pages
+      })
+      .catch(function (err) { if (id === picker.value) caseList.textContent = err.message })
+  }
+
+  byId('casesearch').onclick = function () { loadCases(0) }
+  byId('caseprev').onclick = function () { loadCases(casePage - 1) }
+  byId('casenext').onclick = function () { loadCases(casePage + 1) }
+
   settings.addEventListener('change', function (event) {
     var el = event.target
     var patch = {}
@@ -133,6 +225,7 @@
       panel.hidden = false
       data.guilds.forEach(function (g) { picker.add(new Option(g.name, g.id)) })
       if (data.guilds.length) return load()
+      document.getElementById('wordbox').hidden = document.getElementById('casebox').hidden = true
       picker.parentElement.hidden = settings.hidden = logs.hidden = logs.previousElementSibling.hidden = true
       status.textContent = 'no servers found where you have manage server and basileus is added.'
     })
