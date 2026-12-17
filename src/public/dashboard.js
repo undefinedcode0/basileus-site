@@ -40,6 +40,7 @@
     loadLogs()
     loadWords()
     loadCases(0)
+    loadTranscripts()
     api(path())
       .then(function (values) {
         if (id !== picker.value) return
@@ -188,6 +189,68 @@
   byId('caseprev').onclick = function () { loadCases(casePage - 1) }
   byId('casenext').onclick = function () { loadCases(casePage + 1) }
 
+  var txList = document.getElementById('txlist')
+  var txMessages = document.getElementById('txmessages')
+  var txToggle = document.getElementById('txtoggle')
+  var txMore = document.getElementById('txmore')
+  var txOn = false
+
+  function txPath(id) { return '/guilds/' + id + '/transcripts' }
+
+  function showTranscripts(data) {
+    txOn = data.enabled
+    txToggle.textContent = txOn ? 'disable transcript viewing' : 'enable transcript viewing'
+    txToggle.disabled = false
+    document.getElementById('txbody').hidden = !txOn
+    txList.textContent = ''
+    txMessages.textContent = ''
+    txMore.hidden = true
+    if (!txOn) return
+    if (!data.transcripts.length) txList.textContent = 'no transcripts you can view.'
+    data.transcripts.forEach(function (t) {
+      var button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = new Date(t.at).toLocaleString() + ', ' + t.count + ' messages, channel ' + t.channelId
+      button.onclick = function () {
+        txMessages.textContent = ''
+        openTranscript(t.id, 0)
+      }
+      var row = document.createElement('p')
+      row.append(button)
+      txList.append(row)
+    })
+  }
+
+  function loadTranscripts(change) {
+    var id = picker.value
+    txToggle.disabled = true
+    api(txPath(id), change)
+      .then(function (data) { if (id === picker.value) showTranscripts(data) })
+      .catch(function (err) { if (id === picker.value) txList.textContent = err.message })
+  }
+
+  function openTranscript(transcript, page) {
+    var id = picker.value
+    var query = new URLSearchParams({ id: transcript, page: page, member: byId('txmember').value.trim() })
+    api(txPath(id) + '?' + query)
+      .then(function (data) {
+        if (id !== picker.value || !data.enabled) return
+        if (page === 0) txMessages.textContent = data.messages.length ? '' : 'no messages found.'
+        else txMessages.textContent = ''
+        data.messages.forEach(function (m) {
+          var row = document.createElement('p')
+          row.style.whiteSpace = 'pre-wrap'
+          row.textContent = m.at + ' ' + m.author + ' (' + m.authorId + ')' + (m.tags ? ' [' + m.tags + ']' : '') + '\n' + m.lines.join('\n')
+          txMessages.append(row)
+        })
+        txMore.hidden = page + 1 >= data.pages
+        txMore.onclick = function () { openTranscript(transcript, page + 1) }
+      })
+      .catch(function (err) { txMessages.textContent = err.message })
+  }
+
+  txToggle.onclick = function () { loadTranscripts({ enabled: !txOn }) }
+
   settings.addEventListener('change', function (event) {
     var el = event.target
     var patch = {}
@@ -226,6 +289,7 @@
       data.guilds.forEach(function (g) { picker.add(new Option(g.name, g.id)) })
       if (data.guilds.length) return load()
       document.getElementById('wordbox').hidden = document.getElementById('casebox').hidden = true
+      document.getElementById('logbox').hidden = true
       picker.parentElement.hidden = settings.hidden = logs.hidden = logs.previousElementSibling.hidden = true
       status.textContent = 'no servers found where you have manage server and basileus is added.'
     })
