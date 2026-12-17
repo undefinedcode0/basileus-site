@@ -199,7 +199,7 @@
 
   function showTranscripts(data) {
     txOn = data.enabled
-    txToggle.textContent = txOn ? 'disable transcript viewing' : 'enable transcript viewing'
+    txToggle.textContent = txOn ? 'disable message log viewing' : 'enable message log viewing'
     txToggle.disabled = false
     document.getElementById('txbody').hidden = !txOn
     txList.textContent = ''
@@ -249,7 +249,38 @@
       .catch(function (err) { txMessages.textContent = err.message })
   }
 
+  function openEdits(page) {
+    var id = picker.value
+    var query = new URLSearchParams({ log: 1, page: page, member: byId('txmember').value.trim() })
+    api(txPath(id) + '?' + query)
+      .then(function (data) {
+        if (id !== picker.value || !data.enabled) return
+        txMessages.textContent = data.edits.length ? '' : 'nothing to show.'
+        data.edits.forEach(function (e) {
+          var row = document.createElement('p')
+          row.style.whiteSpace = 'pre-wrap'
+          var body = e.type === 'edit' ? 'before: ' + (e.before || '') + '\nafter: ' + (e.after || '') : e.before || '(no text)'
+          row.textContent = new Date(e.at).toLocaleString() + ' ' + e.type + ' by ' + (e.author || 'unknown') + ' (' + (e.authorId || '?') + '), channel ' + e.channelId + '\n' + body
+          txMessages.append(row)
+        })
+        txMore.hidden = !data.more
+        txMore.onclick = function () { openEdits(page + 1) }
+      })
+      .catch(function (err) { txMessages.textContent = err.message })
+  }
+
+  byId('txedits').onclick = function () { openEdits(0) }
   txToggle.onclick = function () { loadTranscripts({ enabled: !txOn }) }
+
+  function showTab() {
+    var links = document.querySelectorAll('.tabs a')
+    var name = location.hash.slice(1)
+    if (!document.querySelector('[data-tab="' + name.replace(/\W/g, '') + '"]')) name = 'settings'
+    document.querySelectorAll('[data-tab]').forEach(function (el) { el.classList.toggle('off', el.dataset.tab !== name) })
+    links.forEach(function (a) { a.classList.toggle('on', a.hash === '#' + name) })
+  }
+  window.addEventListener('hashchange', showTab)
+  showTab()
 
   settings.addEventListener('change', function (event) {
     var el = event.target
@@ -289,6 +320,7 @@
       data.guilds.forEach(function (g) { picker.add(new Option(g.name, g.id)) })
       if (data.guilds.length) return load()
       document.getElementById('wordbox').hidden = document.getElementById('casebox').hidden = true
+      document.querySelector('.tabs').hidden = true
       document.getElementById('logbox').hidden = true
       picker.parentElement.hidden = settings.hidden = logs.hidden = logs.previousElementSibling.hidden = true
       status.textContent = 'no servers found where you have manage server and basileus is added.'

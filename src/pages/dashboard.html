@@ -7,7 +7,10 @@
 
     <div id="panel" hidden>
       <p><label>server <select id="guild"></select></label></p>
-      <fieldset id="settings" class="dash" disabled>
+      <nav class="tabs">
+        <a href="#settings">settings</a> <a href="#channels">log channels</a> <a href="#words">word filter</a> <a href="#cases">cases</a> <a href="#messages">message logs</a>
+      </nav>
+      <fieldset data-tab="settings" id="settings" class="dash" disabled>
         <label><input type="checkbox" name="antiscam" /> antiscam</label>
         <label>antiscam action
           <select name="antiscamAction">
@@ -22,9 +25,9 @@
         <label><input type="checkbox" name="spamGuard" /> spam guard</label>
         <label><input type="checkbox" name="linkFilter" /> link filter</label>
       </fieldset>
-      <h2>log channels</h2>
-      <fieldset id="logs" class="dash" disabled></fieldset>
-      <div id="wordbox">
+      <h2 data-tab="channels">log channels</h2>
+      <fieldset data-tab="channels" id="logs" class="dash" disabled></fieldset>
+      <div data-tab="words" id="wordbox">
         <h2>word filter list</h2>
         <fieldset id="words" class="dash" disabled>
           <div id="wordlist"></div>
@@ -33,7 +36,7 @@
           <p><button type="button" id="wordadd">add</button> <button type="button" id="wordremove">remove</button></p>
         </fieldset>
       </div>
-      <div id="casebox">
+      <div data-tab="cases" id="casebox">
         <h2>cases</h2>
         <p class="dash">
           <label>member id <input id="casemember" inputmode="numeric" /></label>
@@ -46,10 +49,11 @@
         <div id="caselist"></div>
         <p><button type="button" id="caseprev">newer</button> <span id="casepage"></span> <button type="button" id="casenext">older</button></p>
       </div>
-      <div id="logbox">
-        <h2>purge transcripts</h2>
+      <div data-tab="messages" id="logbox">
+        <h2>message logs</h2>
         <p><button type="button" id="txtoggle"></button></p>
         <div id="txbody">
+          <p><button type="button" id="txedits">edits and deletes</button></p>
           <div id="txlist"></div>
           <p class="dash"><label>member id <input id="txmember" inputmode="numeric" /></label></p>
           <div id="txmessages"></div>

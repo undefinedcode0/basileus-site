@@ -307,6 +307,40 @@ button {
   accent-color: var(--text-primary);
 }
 
+input:not([type="checkbox"]) {
+  background: var(--bg);
+  color: var(--text-primary);
+  border: 1px dashed var(--border);
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+  max-width: 100%;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  margin-bottom: 1rem;
+  border-bottom: 1px dashed var(--border);
+}
+
+.tabs a.on {
+  font-weight: bold;
+}
+
+.off {
+  display: none !important;
+}
+
+#caselist p,
+#txmessages p,
+#wordlist p {
+  border-top: 1px dashed var(--border);
+  padding-top: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
 footer {
   display: flex;
   flex-wrap: wrap;
