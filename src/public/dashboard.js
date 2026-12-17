@@ -10,6 +10,7 @@
     return fetch('/api/dash' + path, init).then(function (res) {
       if (res.ok) return res.json()
       if (res.status === 401) signedOut('your session ended. log in again.')
+      if (res.status === 400) return res.json().then(function (data) { throw new Error(data.error) })
       throw new Error(
         res.status === 429 ? 'too many changes. wait a minute.' : res.status === 404 ? 'you no longer manage this server.' : 'could not reach the bot.'
       )
@@ -36,6 +37,7 @@
     var id = picker.value
     settings.disabled = true
     status.textContent = 'loading...'
+    loadLogs()
     api(path())
       .then(function (values) {
         if (id !== picker.value) return
@@ -44,6 +46,55 @@
       })
       .catch(function (err) { if (!panel.hidden) status.textContent = err.message })
   }
+
+  var logs = document.getElementById('logs')
+  var logsPath = function (id) { return '/guilds/' + id + '/logs' }
+
+  function showLogs(data) {
+    logs.textContent = ''
+    Object.keys(data.logs).forEach(function (key) {
+      var label = document.createElement('label')
+      var select = document.createElement('select')
+      var current = data.logs[key]
+      select.name = key
+      var none = new Option(key === 'default' ? 'not set' : key === 'members' ? 'off' : 'use default', '')
+      none.disabled = key === 'default'
+      select.add(none)
+      data.channels.forEach(function (c) { select.add(new Option('#' + c.name, c.id)) })
+      if (current && !data.channels.some(function (c) { return c.id === current })) select.add(new Option('a channel you cannot see', current))
+      select.value = current || ''
+      label.append(key + ' ', select)
+      logs.append(label)
+    })
+    logs.disabled = false
+  }
+
+  function loadLogs() {
+    var id = picker.value
+    logs.disabled = true
+    logs.textContent = ''
+    return api(logsPath(id))
+      .then(function (data) { if (id === picker.value) showLogs(data) })
+      .catch(function (err) { if (!panel.hidden) status.textContent = err.message })
+  }
+
+  logs.addEventListener('change', function (event) {
+    var el = event.target
+    logs.disabled = true
+    picker.disabled = true
+    status.textContent = 'saving...'
+    api(logsPath(picker.value), { category: el.name, channelId: el.value || null })
+      .then(function (data) {
+        showLogs(data)
+        status.textContent = 'saved.'
+      })
+      .catch(function (err) {
+        if (panel.hidden) return
+        status.textContent = 'not saved. ' + err.message
+        return loadLogs()
+      })
+      .then(function () { picker.disabled = false })
+  })
 
   settings.addEventListener('change', function (event) {
     var el = event.target
@@ -82,7 +133,7 @@
       panel.hidden = false
       data.guilds.forEach(function (g) { picker.add(new Option(g.name, g.id)) })
       if (data.guilds.length) return load()
-      picker.parentElement.hidden = settings.hidden = true
+      picker.parentElement.hidden = settings.hidden = logs.hidden = logs.previousElementSibling.hidden = true
       status.textContent = 'no servers found where you have manage server and basileus is added.'
     })
   }).catch(function () { status.textContent = 'could not reach the bot. try again in a minute.' })
