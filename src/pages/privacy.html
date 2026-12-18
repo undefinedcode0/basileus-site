@@ -1,7 +1,7 @@
 <Layout title="basileus - privacy" description="What Basileus stores about servers and members, how long it keeps it, and how to ask for it to be removed.">
   <article class="prose">
     <h1>privacy</h1>
-    <p>last updated: december 16, 2026</p>
+    <p>last updated: december 18, 2026</p>
     <p>
       basileus is ran by me on a home server i control. there is no third party analytics,
       no advertising and nothing is sold or shared. i can read everything described below.
@@ -108,9 +108,18 @@
     <p>
       dashboard requests pass through cloudflare, which hosts the site, to reach the bot. that includes your user
       id, server names and ids, the settings, channels and word lists you view or change, and the ban and kick cases
-      you view, including member and moderator ids, usernames and reasons. people with manage server can see that
-      server's cases. viewing cases is written to the bot's system log with your user id. each change is posted to
+      you view, including member and moderator ids, usernames and reasons. people with manage server, and people on that
+      server's access list, can see that server's cases. viewing cases is written to the bot's system log with your user id. each change is posted to
       that server's mod log with your name.
+    </p>
+    <p>
+      someone with manage server can put other members of the server on an access list, so they can use the
+      dashboard without manage server. the bot stores the list per server: each person's user id and username at the
+      time, who added them and when. it is kept until someone removes them, and each change is posted to the mod
+      log. being listed does not grant any discord permission. listed people can see cases, request member
+      actions and, where message log viewing is on, open transcripts in channels where they have view channel and
+      manage messages. only people with manage server can change settings, log channels, word lists, message log
+      viewing or the list. a listed person who leaves the server loses access immediately.
     </p>
     <p>
       purge transcripts and the log of edited and deleted messages can only be viewed here after someone with manage server turns that on for the server.

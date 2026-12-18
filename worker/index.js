@@ -1,6 +1,6 @@
 const BOT = 'http://localhost:8788'
 const SNOWFLAKE = /^\d{17,20}$/
-const SETTINGS = /^\/guilds\/\d{17,20}\/(settings|logs|words|cases|transcripts|actions)$/
+const SETTINGS = /^\/guilds\/\d{17,20}\/(settings|logs|words|cases|transcripts|actions|access)$/
 const MAX_BODY = 2048
 const MAX_GUILD_IDS = 200
 const TIMEOUT_MS = 8000

@@ -10,7 +10,7 @@
     return fetch('/api/dash' + path, init).then(function (res) {
       if (res.ok) return res.json()
       if (res.status === 401) signedOut('your session ended. log in again.')
-      if (res.status === 400) return res.json().then(function (data) { throw new Error(data.error) })
+      if (res.status === 400 || res.status === 403) return res.json().then(function (data) { throw new Error(data.error) })
       throw new Error(
         res.status === 429 ? 'too many changes. wait a minute.' : res.status === 404 ? 'you no longer manage this server.' : 'could not reach the bot.'
       )
@@ -32,15 +32,28 @@
   }
 
   var path = function () { return '/guilds/' + picker.value + '/settings' }
+  var roles = {}
+  var manages = function () { return roles[picker.value] === 'manager' }
+
+  function applyRole() {
+    document.querySelectorAll('[data-manager]').forEach(function (el) { el.hidden = !manages() })
+    showTab()
+  }
 
   function load() {
     var id = picker.value
-    settings.disabled = true
     status.textContent = 'loading...'
+    applyRole()
     loadLogs()
-    loadWords()
     loadCases(0)
     loadTranscripts()
+    if (!manages()) {
+      status.textContent = ''
+      return
+    }
+    settings.disabled = true
+    loadWords()
+    loadAccess()
     api(path())
       .then(function (values) {
         if (id !== picker.value) return
@@ -155,6 +168,54 @@
   }
   document.getElementById('wordremove').onclick = function () { saveWords({ remove: wordInput.value }) }
 
+  var accessField = document.getElementById('access')
+  var accessList = document.getElementById('accesslist')
+  var accessInput = document.getElementById('accessinput')
+  var accessPath = function (id) { return '/guilds/' + id + '/access' }
+
+  function showAccess(data) {
+    accessList.textContent = data.users.length ? '' : 'nobody is listed.'
+    data.users.forEach(function (u) {
+      var row = document.createElement('p')
+      var button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = 'remove'
+      button.onclick = function () { saveAccess({ remove: u.userId }) }
+      row.append(u.username + ' (' + u.userId + '), added ' + new Date(u.at).toLocaleDateString() + ' ', button)
+      accessList.append(row)
+    })
+    accessField.disabled = false
+  }
+
+  function loadAccess() {
+    var id = picker.value
+    accessField.disabled = true
+    accessList.textContent = ''
+    return api(accessPath(id))
+      .then(function (data) { if (id === picker.value) showAccess(data) })
+      .catch(function (err) { if (!panel.hidden) status.textContent = err.message })
+  }
+
+  function saveAccess(change) {
+    accessField.disabled = true
+    picker.disabled = true
+    status.textContent = 'saving...'
+    api(accessPath(picker.value), change)
+      .then(function (data) {
+        showAccess(data)
+        accessInput.value = ''
+        status.textContent = data.summary + '.'
+      })
+      .catch(function (err) {
+        if (panel.hidden) return
+        status.textContent = 'not saved. ' + err.message
+        accessField.disabled = false
+      })
+      .then(function () { picker.disabled = false })
+  }
+
+  document.getElementById('accessadd').onclick = function () { saveAccess({ add: accessInput.value.trim() }) }
+
   var caseList = document.getElementById('caselist')
   var casePage = 0
   var byId = function (id) { return document.getElementById(id) }
@@ -204,6 +265,8 @@
     txOn = data.enabled
     txToggle.textContent = txOn ? 'disable message log viewing' : 'enable message log viewing'
     txToggle.disabled = false
+    txToggle.hidden = !manages()
+    document.getElementById('txnote').hidden = txOn || manages()
     document.getElementById('txbody').hidden = !txOn
     txList.textContent = ''
     txMessages.textContent = ''
@@ -293,7 +356,9 @@
   function showTab() {
     var links = document.querySelectorAll('.tabs a')
     var name = location.hash.slice(1)
-    if (!document.querySelector('[data-tab="' + name.replace(/\W/g, '') + '"]')) name = 'settings'
+    var manager = manages()
+    var target = document.querySelector('[data-tab="' + name.replace(/\W/g, '') + '"]')
+    if (!target || (!manager && target.hasAttribute('data-manager'))) name = manager ? 'settings' : 'cases'
     document.querySelectorAll('[data-tab]').forEach(function (el) { el.classList.toggle('off', el.dataset.tab !== name) })
     links.forEach(function (a) { a.classList.toggle('on', a.hash === '#' + name) })
   }
@@ -335,13 +400,16 @@
     if (!res.ok) throw new Error()
     return res.json().then(function (data) {
       panel.hidden = false
-      data.guilds.forEach(function (g) { picker.add(new Option(g.name, g.id)) })
+      data.guilds.forEach(function (g) {
+        roles[g.id] = g.role
+        picker.add(new Option(g.name, g.id))
+      })
       if (data.guilds.length) return load()
       document.getElementById('wordbox').hidden = document.getElementById('casebox').hidden = true
-      document.querySelector('.tabs').hidden = byId('actionbox').hidden = true
+      document.querySelector('.tabs').hidden = byId('actionbox').hidden = byId('accessbox').hidden = true
       document.getElementById('logbox').hidden = true
       picker.parentElement.hidden = settings.hidden = logs.hidden = logs.previousElementSibling.hidden = true
-      status.textContent = 'no servers found where you have manage server and basileus is added.'
+      status.textContent = 'no servers found where you have manage server or are on the access list, and basileus is added.'
     })
   }).catch(function () { status.textContent = 'could not reach the bot. try again in a minute.' })
 })()

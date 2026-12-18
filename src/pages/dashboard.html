@@ -8,10 +8,10 @@
     <div id="panel" hidden>
       <p><label>server <select id="guild"></select></label></p>
       <nav class="tabs">
-        <a href="#settings">settings</a> <a href="#channels">log channels</a> <a href="#words">word filter</a> <a href="#cases">cases</a> <a href="#messages">message logs</a>
-        <a href="#actions">member actions</a>
+        <a href="#settings" data-manager>settings</a> <a href="#channels" data-manager>log channels</a> <a href="#words" data-manager>word filter</a> <a href="#cases">cases</a> <a href="#messages">message logs</a>
+        <a href="#actions">member actions</a> <a href="#access" data-manager>access list</a>
       </nav>
-      <fieldset data-tab="settings" id="settings" class="dash" disabled>
+      <fieldset data-tab="settings" data-manager id="settings" class="dash" disabled>
         <label><input type="checkbox" name="antiscam" /> antiscam</label>
         <label>antiscam action
           <select name="antiscamAction">
@@ -26,9 +26,9 @@
         <label><input type="checkbox" name="spamGuard" /> spam guard</label>
         <label><input type="checkbox" name="linkFilter" /> link filter</label>
       </fieldset>
-      <h2 data-tab="channels">log channels</h2>
-      <fieldset data-tab="channels" id="logs" class="dash" disabled></fieldset>
-      <div data-tab="words" id="wordbox">
+      <h2 data-tab="channels" data-manager>log channels</h2>
+      <fieldset data-tab="channels" data-manager id="logs" class="dash" disabled></fieldset>
+      <div data-tab="words" data-manager id="wordbox">
         <h2>word filter list</h2>
         <fieldset id="words" class="dash" disabled>
           <div id="wordlist"></div>
@@ -53,6 +53,7 @@
       <div data-tab="messages" id="logbox">
         <h2>message logs</h2>
         <p><button type="button" id="txtoggle"></button></p>
+        <p id="txnote" class="cmd-meta" hidden>message log viewing is off for this server. someone with manage server can turn it on.</p>
         <div id="txbody">
           <p><button type="button" id="txedits">edits and deletes</button></p>
           <div id="txlist"></div>
@@ -71,6 +72,15 @@
           <label>reason <input id="actreason" maxlength="400" /></label>
           <button type="button" id="actsend">request</button>
         </p>
+      </div>
+      <div data-tab="access" data-manager id="accessbox">
+        <h2>access list</h2>
+        <p class="cmd-meta">people listed here can open this dashboard without manage server. they can see cases, request member actions and read message logs where viewing is on, and their discord permissions still decide what they can do. each change is posted to the mod log.</p>
+        <fieldset id="access" class="dash" disabled>
+          <div id="accesslist"></div>
+          <label>member id <input id="accessinput" inputmode="numeric" /></label>
+          <p><button type="button" id="accessadd">add</button></p>
+        </fieldset>
       </div>
       <p class="cmd-meta">changes save as you make them and are posted to the server's mod log.</p>
       <p><button type="button" id="logout">log out</button></p>
