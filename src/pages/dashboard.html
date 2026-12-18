@@ -65,9 +65,9 @@
         <h2>member actions</h2>
         <p class="cmd-meta">this only requests the action. a confirm button is posted in the server's moderation log channel, and only you can press it.</p>
         <p class="dash">
-          <label>action <select id="actkind"><option>warn</option><option>timeout</option><option>kick</option></select></label>
+          <label>action <select id="actkind"><option>warn</option><option>timeout</option><option>kick</option><option>ban</option></select></label>
           <label>member id <input id="acttarget" inputmode="numeric" /></label>
-          <label>duration, for timeouts <input id="actduration" maxlength="10" placeholder="10m, 2h, 1d" /></label>
+          <label>duration, for timeouts and tempbans <input id="actduration" maxlength="10" placeholder="10m, 2h, 1d" /></label>
           <label>reason <input id="actreason" maxlength="400" /></label>
           <button type="button" id="actsend">request</button>
         </p>
