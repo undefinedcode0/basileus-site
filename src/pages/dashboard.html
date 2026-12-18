@@ -9,6 +9,7 @@
       <p><label>server <select id="guild"></select></label></p>
       <nav class="tabs">
         <a href="#settings">settings</a> <a href="#channels">log channels</a> <a href="#words">word filter</a> <a href="#cases">cases</a> <a href="#messages">message logs</a>
+        <a href="#actions">member actions</a>
       </nav>
       <fieldset data-tab="settings" id="settings" class="dash" disabled>
         <label><input type="checkbox" name="antiscam" /> antiscam</label>
@@ -59,6 +60,17 @@
           <div id="txmessages"></div>
           <p><button type="button" id="txmore" hidden>next page</button></p>
         </div>
+      </div>
+      <div data-tab="actions" id="actionbox">
+        <h2>member actions</h2>
+        <p class="cmd-meta">this only requests the action. a confirm button is posted in the server's moderation log channel, and only you can press it.</p>
+        <p class="dash">
+          <label>action <select id="actkind"><option>warn</option><option>timeout</option><option>kick</option></select></label>
+          <label>member id <input id="acttarget" inputmode="numeric" /></label>
+          <label>duration, for timeouts <input id="actduration" maxlength="10" placeholder="10m, 2h, 1d" /></label>
+          <label>reason <input id="actreason" maxlength="400" /></label>
+          <button type="button" id="actsend">request</button>
+        </p>
       </div>
       <p class="cmd-meta">changes save as you make them and are posted to the server's mod log.</p>
       <p><button type="button" id="logout">log out</button></p>

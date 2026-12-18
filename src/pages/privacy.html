@@ -118,6 +118,11 @@
       on, the message text a viewer opens passes through cloudflare, and each open is written to the bot's
       system log with their user id.
     </p>
+    <p>
+      member actions (warn, timeout, kick) requested here only send a confirm button to the server's moderation
+      log channel. nothing happens until the person who requested it presses it in discord, and the usual
+      permission and role checks run again at that point. each action is posted to the mod log.
+    </p>
 
     <hr />
 

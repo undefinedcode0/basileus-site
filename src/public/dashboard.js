@@ -51,9 +51,12 @@
   }
 
   var logs = document.getElementById('logs')
+  var channelNames = {}
+  var chan = function (id) { return channelNames[id] || 'channel ' + id }
   var logsPath = function (id) { return '/guilds/' + id + '/logs' }
 
   function showLogs(data) {
+    data.channels.forEach(function (c) { channelNames[c.id] = '#' + c.name })
     logs.textContent = ''
     Object.keys(data.logs).forEach(function (key) {
       var label = document.createElement('label')
@@ -210,7 +213,7 @@
     data.transcripts.forEach(function (t) {
       var button = document.createElement('button')
       button.type = 'button'
-      button.textContent = new Date(t.at).toLocaleString() + ', ' + t.count + ' messages, channel ' + t.channelId
+      button.textContent = new Date(t.at).toLocaleString() + ', ' + t.count + ' messages, ' + chan(t.channelId)
       button.onclick = function () {
         txMessages.textContent = ''
         openTranscript(t.id, 0)
@@ -260,13 +263,28 @@
           var row = document.createElement('p')
           row.style.whiteSpace = 'pre-wrap'
           var body = e.type === 'edit' ? 'before: ' + (e.before || '') + '\nafter: ' + (e.after || '') : e.before || '(no text)'
-          row.textContent = new Date(e.at).toLocaleString() + ' ' + e.type + ' by ' + (e.author || 'unknown') + ' (' + (e.authorId || '?') + '), channel ' + e.channelId + '\n' + body
+          row.textContent = new Date(e.at).toLocaleString() + ' ' + e.type + ' by ' + (e.author || 'unknown') + ' (' + (e.authorId || '?') + '), ' + chan(e.channelId) + '\n' + body
           txMessages.append(row)
         })
         txMore.hidden = !data.more
         txMore.onclick = function () { openEdits(page + 1) }
       })
       .catch(function (err) { txMessages.textContent = err.message })
+  }
+
+  byId('actsend').onclick = function () {
+    var button = byId('actsend')
+    button.disabled = true
+    status.textContent = 'requesting...'
+    api('/guilds/' + picker.value + '/actions', {
+      action: byId('actkind').value,
+      targetId: byId('acttarget').value.trim(),
+      reason: byId('actreason').value,
+      duration: byId('actduration').value.trim() || null,
+    })
+      .then(function () { status.textContent = 'requested. press confirm in the moderation log channel within 5 minutes.' })
+      .catch(function (err) { if (!panel.hidden) status.textContent = 'not requested. ' + err.message })
+      .then(function () { button.disabled = false })
   }
 
   byId('txedits').onclick = function () { openEdits(0) }
@@ -320,7 +338,7 @@
       data.guilds.forEach(function (g) { picker.add(new Option(g.name, g.id)) })
       if (data.guilds.length) return load()
       document.getElementById('wordbox').hidden = document.getElementById('casebox').hidden = true
-      document.querySelector('.tabs').hidden = true
+      document.querySelector('.tabs').hidden = byId('actionbox').hidden = true
       document.getElementById('logbox').hidden = true
       picker.parentElement.hidden = settings.hidden = logs.hidden = logs.previousElementSibling.hidden = true
       status.textContent = 'no servers found where you have manage server and basileus is added.'
